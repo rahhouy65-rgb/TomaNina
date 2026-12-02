@@ -232,10 +232,37 @@ async function updateDashboard() {
 // --- تصدير PDF ---
 function exportToPDF() {
     const element = document.getElementById('dashboard-section');
-    const opt = { margin: 10, filename: 'TumaNina_Detailed_Report.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a4' } };
+    
+    alert("جاري تجهيز التقرير، يرجى الانتظار ثوانٍ... / Preparing PDF, please wait...");
+
+    const opt = {
+        margin:       [10, 10, 10, 10],
+        filename:     'TumaNina_Report.pdf',
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { 
+            scale: 2, 
+            useCORS: true, 
+            logging: false,
+            scrollY: 0,
+            windowWidth: document.documentElement.offsetWidth
+        },
+        jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak:    { mode: ['avoid-all', 'css', 'legacy'] }
+    };
+
     const buttons = element.querySelectorAll('button');
     buttons.forEach(btn => btn.style.display = 'none');
-    html2pdf().set(opt).from(element).save().then(() => { buttons.forEach(btn => btn.style.display = 'block'); });
+
+    setTimeout(() => {
+        html2pdf().set(opt).from(element).save().then(() => {
+            buttons.forEach(btn => btn.style.display = 'block');
+            alert("تم تحميل التقرير بنجاح! / Report downloaded successfully!");
+        }).catch(err => {
+            console.error("خطأ في التصدير:", err);
+            buttons.forEach(btn => btn.style.display = 'block');
+            alert("حدث خطأ أثناء التصدير. جرب مرة أخرى.");
+        });
+    }, 500); 
 }
 
 updateDashboard();
