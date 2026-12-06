@@ -1,10 +1,12 @@
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "AIzaSyBwFJ-toeTSg-cW3sH1QaUkupPwH...", // <-- ضع المفتاح الحقيقي الخاص بك هنا
+  apiKey: "AIzaSyBwFJ-toeTSg-cW3sH1QaUukppwHG-KJWA",
   authDomain: "tumanina-54473.firebaseapp.com",
   projectId: "tumanina-54473",
   storageBucket: "tumanina-54473.firebasestorage.app",
   messagingSenderId: "646076102036",
-  appId: "1:646076102036:web:6d55ffbbe0cc6215b6cb81"
+  appId: "1:646076102036:web:6d55ffbbe0cc6215b6cb81",
+  measurementId: "G-WTGXHB1FJ2"
 };
 
 firebase.initializeApp(firebaseConfig);
@@ -14,7 +16,7 @@ const ADMIN_PASSWORD = "TumaNina2024";
 let chart1Instance = null;
 let chart2Instance = null;
 
-// --- التنقل ---
+// --- Navigation ---
 function showIntro() { hideAll(); document.getElementById('intro-section').classList.remove('hidden'); }
 function startSurvey() { hideAll(); document.getElementById('survey-section').classList.remove('hidden'); }
 function showDashboardLogin() { hideAll(); document.getElementById('login-section').classList.remove('hidden'); }
@@ -25,11 +27,11 @@ function checkPassword() {
         document.getElementById('admin-password').value = '';
         hideAll(); document.getElementById('dashboard-section').classList.remove('hidden');
         updateDashboard();
-    } else { alert("كلمة المرور غير صحيحة / Incorrect password"); }
+    } else { alert("Incorrect password!"); }
 }
 function logout() { showIntro(); }
 
-// --- إرسال البيانات ---
+// --- Submit Survey ---
 document.getElementById('anxiety-form').addEventListener('submit', async function(e) {
     e.preventDefault();
     const submitBtn = document.getElementById('submit-btn');
@@ -58,26 +60,26 @@ document.getElementById('anxiety-form').addEventListener('submit', async functio
 
     try {
         await db.collection("surveys").add(surveyData);
-        alert("تم حفظ إجاباتك بنجاح! شكراً لك. \n Answers saved successfully!");
+        alert("Answers saved successfully!");
         document.getElementById('anxiety-form').reset();
         showIntro();
     } catch (error) {
-        console.error("فشل الإرسال: ", error);
-        alert("حدث خطأ أثناء الإرسال. تأكد من اتصالك بالإنترنت.");
+        console.error("Error: ", error);
+        alert("Failed to submit. Check your internet connection.");
     } finally {
-        submitBtn.innerText = "✅ إرسال الأجوبة / Submit Answers";
+        submitBtn.innerText = "✅ Submit Answers";
         submitBtn.disabled = false;
     }
 });
 
-// --- لوحة التحكم ---
+// --- Dashboard (English Only) ---
 async function updateDashboard() {
     try {
         const snapshot = await db.collection("surveys").get();
         const total = snapshot.size;
         
         if (total === 0) {
-            document.getElementById('dashboard-content').innerHTML = "<h2 style='text-align:center; padding:20px;'>لا توجد بيانات كافية حالياً / Not enough data yet.</h2>";
+            document.getElementById('dashboard-content').innerHTML = "<h2 style='text-align:center; padding:20px;'>Not enough data yet.</h2>";
             return;
         }
 
@@ -98,98 +100,98 @@ async function updateDashboard() {
 
         const getPerc = (q, key) => counts[q][key] ? Math.round((counts[q][key] / total) * 100) : 0;
 
-        // دالة مساعدة لبناء جدول مصغر باللغتين
+        // Helper table function (English)
         const table = (title, dataObj, labels) => {
-            let html = `<div style="margin-bottom:15px; padding:10px; border:1px solid #e0e0e0; border-radius:8px; background:#fafafa;">
+            let html = `<div style="margin-bottom:15px; padding:10px; border:1px solid #e0e0e0; border-radius:8px; background:#fafafa; direction:ltr; text-align:left;">
                         <h4 style="margin-bottom:8px; color:#2c3e50; font-size:14px;">${title}</h4>
                         <table style="width:100%; font-size:13px; border-collapse:collapse;">
-                        <tr style="background:#e8f0fe; color:#333;"><th style="padding:4px; border:1px solid #ddd; text-align:right;">الخيار / Option</th><th style="padding:4px; border:1px solid #ddd; text-align:center;">العدد / Count</th><th style="padding:4px; border:1px solid #ddd; text-align:center;">النسبة / %</th></tr>`;
+                        <tr style="background:#e8f0fe; color:#333;">
+                            <th style="padding:4px; border:1px solid #ddd;">Option</th>
+                            <th style="padding:4px; border:1px solid #ddd; text-align:center;">Count</th>
+                            <th style="padding:4px; border:1px solid #ddd; text-align:center;">%</th>
+                        </tr>`;
             for (const [key, count] of Object.entries(dataObj)) {
-                html += `<tr><td style="padding:4px; border:1px solid #ddd; text-align:right;">${labels[key] || key}</td><td style="padding:4px; border:1px solid #ddd; text-align:center;">${count}</td><td style="padding:4px; border:1px solid #ddd; text-align:center; color:#4A90E2; font-weight:bold;">${Math.round((count/total)*100)}%</td></tr>`;
+                html += `<tr>
+                            <td style="padding:4px; border:1px solid #ddd;">${labels[key] || key}</td>
+                            <td style="padding:4px; border:1px solid #ddd; text-align:center;">${count}</td>
+                            <td style="padding:4px; border:1px solid #ddd; text-align:center; color:#4A90E2; font-weight:bold;">${Math.round((count/total)*100)}%</td>
+                         </tr>`;
             }
             return html + `</table></div>`;
         };
 
-        // 1. الإحصائيات العامة (كروت)
+        // 1. General Stats
         let generalStats = `
-        <div style="display:flex; gap:15px; margin-bottom:20px; flex-wrap:wrap;">
+        <div style="display:flex; gap:15px; margin-bottom:20px; flex-wrap:wrap; direction:ltr;">
             <div style="flex:1; min-width:150px; background:linear-gradient(135deg, #4A90E2, #357ABD); color:white; padding:15px; border-radius:10px; text-align:center;">
-                <h3 style="margin:0; font-size:16px;">👥 المشاركين / Total Participants</h3>
+                <h3 style="margin:0; font-size:16px;">👥 Total Participants</h3>
                 <p style="font-size:32px; margin:5px 0 0 0; font-weight:bold;">${total}</p>
             </div>
             <div style="flex:1; min-width:150px; background:linear-gradient(135deg, #e74c3c, #c0392b); color:white; padding:15px; border-radius:10px; text-align:center;">
-                <h3 style="margin:0; font-size:16px;">⚠️ التأثير الكثير / High Impact</h3>
+                <h3 style="margin:0; font-size:16px;">⚠️ High Impact</h3>
                 <p style="font-size:32px; margin:5px 0 0 0; font-weight:bold;">${getPerc('q10','lot')}%</p>
             </div>
         </div>`;
 
-        // 2. الرسوم البيانية (دوائر وأعمدة)
+        // 2. Charts
         let chartsHTML = `
-        <div style="display:flex; flex-wrap:wrap; gap:20px; margin-bottom:20px;">
+        <div style="display:flex; flex-wrap:wrap; gap:20px; margin-bottom:20px; direction:ltr;">
             <div style="flex:1; min-width:280px; background:#fff; padding:15px; border-radius:10px; border:1px solid #e0e0e0;">
-                <h4 style="text-align:center; color:#2c3e50; margin-bottom:10px;">🎯 الأسباب / Causes (Doughnut)</h4>
+                <h4 style="text-align:center; color:#2c3e50; margin-bottom:10px;">🎯 Main Causes (Doughnut)</h4>
                 <div style="position:relative; height:200px;"><canvas id="chartCauses"></canvas></div>
             </div>
             <div style="flex:1; min-width:280px; background:#fff; padding:15px; border-radius:10px; border:1px solid #e0e0e0;">
-                <h4 style="text-align:center; color:#2c3e50; margin-bottom:10px;">🩺 الأعراض / Symptoms (Bar)</h4>
+                <h4 style="text-align:center; color:#2c3e50; margin-bottom:10px;">🩺 Symptoms (Bar)</h4>
                 <div style="position:relative; height:200px;"><canvas id="chartSymptoms"></canvas></div>
             </div>
         </div>`;
 
-        // 3. التوصيات
-        let recsAr = "<ul style='padding-right:20px; line-height:1.6;'>";
+        // 3. Recommendations
         let recsEn = "<ul style='padding-left:20px; line-height:1.6;'>";
 
         if(getPerc('q10','lot') > 50) {
-            recsAr += "<li>🚨 <strong>تدخل عام عاجل:</strong> أكثر من نصف الطلاب يعانون بشدة.</li>";
-            recsEn += "<li>🚨 <strong>General Urgent:</strong> Over half of students suffer severely.</li>";
+            recsEn += "<li>🚨 <strong>Urgent Intervention:</strong> Over half of students suffer severe anxiety.</li>";
         }
         if(getPerc('q6','academic') > 50) {
-            recsAr += "<li>📚 <strong>سبب (الضغط الدراسي):</strong> يجب تقليل الواجبات وإعادة تنظيم جدول الامتحانات.</li>";
-            recsEn += "<li>📚 <strong>Cause (Academic):</strong> Reduce homework and reorganize exams.</li>";
+            recsEn += "<li>📚 <strong>Academic Pressure:</strong> Reduce homework and reorganize exam schedules.</li>";
         }
         if(getPerc('q9','physical') > 50) {
-            recsAr += "<li>🫁 <strong>عرض (جسدي):</strong> تدريب الطلاب على تمارين التنفس العميق.</li>";
-            recsEn += "<li>🫁 <strong>Symptom (Physical):</strong> Train students on deep breathing.</li>";
+            recsEn += "<li>🫁 <strong>Physical Symptoms:</strong> Train students on deep breathing and relaxation.</li>";
         }
         if(getPerc('q14','strongly_agree') + getPerc('q14','agree') > 60) {
-            recsAr += "<li>🏫 <strong>دعم (المؤسسة):</strong> إنشاء خلايا الاستماع والدعم النفسي داخل المدارس.</li>";
-            recsEn += "<li>🏫 <strong>Support (Institution):</strong> Create listening and psychological support cells.</li>";
+            recsEn += "<li>🏫 <strong>Institutional Support:</strong> Create listening cells and psychological support in schools.</li>";
         }
-        recsAr += "</ul>"; recsEn += "</ul>";
+        recsEn += "</ul>";
 
         let analysisSection = `
-        <div style="background:#fff3cd; border-right:5px solid #f1c40f; padding:15px; border-radius:8px; margin-bottom:20px;">
-            <h3 style="margin-bottom:10px; color:#856404;">🧠 التحليل والتوصيات / Analysis & Recommendations</h3>
-            <div style="display:flex; flex-wrap:wrap; gap:20px;">
-                <div style="flex:1; min-width:250px; direction:rtl; text-align:right;"><strong>التوصيات (عربي):</strong>${recsAr}</div>
-                <div style="flex:1; min-width:250px; direction:ltr; text-align:left;"><strong>Recommendations (EN):</strong>${recsEn}</div>
-            </div>
+        <div style="background:#fff3cd; border-left:5px solid #f1c40f; padding:15px; border-radius:8px; margin-bottom:20px; direction:ltr; text-align:left;">
+            <h3 style="margin-bottom:10px; color:#856404;">🧠 Analysis & Recommendations</h3>
+            <div>${recsEn}</div>
         </div>`;
 
-        // 4. الإحصائيات المفصلة (جداول)
+        // 4. Detailed Stats
         let detailedStats = `
-        <h3 style="margin-bottom:15px; border-bottom:2px solid #4A90E2; padding-bottom:5px;">📊 الإحصائيات المفصلة / Detailed Statistics</h3>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px;">
-            ${table("1. المستوى الدراسي / Educational Level", counts.q1, { middle: "إعدادي / Middle", high: "ثانوي / High", uni: "جامعي / Uni" })}
-            ${table("2. الفئة العمرية / Age Group", counts.q2, { under15: "أقل من 15 / Under 15", '15-18': "15-18", '19-22': "19-22", '23+': "23+" })}
-            ${table("3. سمعت عن القلق؟ / Heard about anxiety?", counts.q3, { yes: "نعم / Yes", no: "لا / No", not_sure: "لست متأكداً / Not sure" })}
-            ${table("4. القلق شائع؟ / Is anxiety common?", counts.q4, { yes: "نعم / Yes", no: "لا / No", sometimes: "أحياناً / Sometimes", not_sure: "لست متأكداً / Not sure" })}
-            ${table("5. القلق = الاضطراب؟ / Normal = Disorder?", counts.q5, { yes: "نعم / Yes", no: "لا / No", dont_know: "لا أعرف / Don't know" })}
-            ${table("6. الأسباب الرئيسية / Main Causes", counts.q6, { academic: "ضغط دراسي / Academic", family: "مشاكل أسرية / Family", social: "علاقات / Social", future: "المستقبل / Future", media: "التواصل / Media", financial: "مالية / Financial" })}
-            ${table("7. الامتحانات تسبب القلق؟ / Exams cause anxiety?", counts.q7, { always: "دائماً / Always", often: "غالباً / Often", sometimes: "أحياناً / Sometimes", rarely: "نادراً / Rarely", never: "أبداً / Never" })}
-            ${table("8. السوشيال ميديا تزيد القلق؟ / Social media increases anxiety?", counts.q8, { yes: "نعم / Yes", no: "لا / No", maybe: "ربما / Maybe" })}
-            ${table("9. أعراض القلق / Anxiety Symptoms", counts.q9, { physical: "جسدية / Physical", psychological: "نفسية / Psych", behavioral: "سلوكية / Behav" })}
-            ${table("10. التأثير على الدراسة / Impact on Study", counts.q10, { lot: "كثيراً / A lot", little: "قليلاً / A little", no: "لا / No", not_sure: "لست متأكداً / Not sure" })}
-            ${table("11. القلق عند التحدث / Anxiety when speaking", counts.q11, { always: "دائماً / Always", often: "غالباً / Often", sometimes: "أحياناً / Sometimes", rarely: "نادراً / Rarely", never: "أبداً / Never" })}
-            ${table("12. يؤثر على العلاقات؟ / Affects relationships?", counts.q12, { yes: "نعم / Yes", no: "لا / No", sometimes: "أحياناً / Sometimes", not_sure: "لست متأكداً / Not sure" })}
-            ${table("13. ماذا تفعل عند القلق؟ / Coping Mechanisms", counts.q13, { study: "دراسة / Study", phone: "هاتف / Phone", sleep: "نوم / Sleep", exercise: "رياضة / Exercise" })}
-            ${table("14. الدعم النفسي / Institutional Support", counts.q14, { strongly_agree: "أوافق بشدة / Strongly agree", agree: "أوافق / Agree", neutral: "محايد / Neutral", disagree: "لا أوافق / Disagree" })}
+        <h3 style="margin-bottom:15px; border-bottom:2px solid #4A90E2; padding-bottom:5px; text-align:left; direction:ltr;">📊 Detailed Statistics</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; direction:ltr;">
+            ${table("1. Educational Level", counts.q1, { middle: "Middle School", high: "High School", uni: "University" })}
+            ${table("2. Age Group", counts.q2, { under15: "Under 15", '15-18': "15-18", '19-22': "19-22", '23+': "23+" })}
+            ${table("3. Heard about anxiety?", counts.q3, { yes: "Yes", no: "No", not_sure: "Not sure" })}
+            ${table("4. Is anxiety common?", counts.q4, { yes: "Yes", no: "No", sometimes: "Sometimes", not_sure: "Not sure" })}
+            ${table("5. Normal = Disorder?", counts.q5, { yes: "Yes", no: "No", dont_know: "Don't know" })}
+            ${table("6. Main Causes", counts.q6, { academic: "Academic Pressure", family: "Family Issues", social: "Social Relationships", future: "Fear of Future", media: "Social Media", financial: "Financial Difficulties" })}
+            ${table("7. Exams cause anxiety?", counts.q7, { always: "Always", often: "Often", sometimes: "Sometimes", rarely: "Rarely", never: "Never" })}
+            ${table("8. Social media increases anxiety?", counts.q8, { yes: "Yes", no: "No", maybe: "Maybe" })}
+            ${table("9. Anxiety Symptoms", counts.q9, { physical: "Physical", psychological: "Psychological", behavioral: "Behavioral" })}
+            ${table("10. Impact on Study", counts.q10, { lot: "A lot", little: "A little", no: "No", not_sure: "Not sure" })}
+            ${table("11. Anxiety when speaking", counts.q11, { always: "Always", often: "Often", sometimes: "Sometimes", rarely: "Rarely", never: "Never" })}
+            ${table("12. Affects relationships?", counts.q12, { yes: "Yes", no: "No", sometimes: "Sometimes", not_sure: "Not sure" })}
+            ${table("13. Coping Mechanisms", counts.q13, { study: "Study", phone: "Phone", sleep: "Sleep", exercise: "Exercise" })}
+            ${table("14. Institutional Support", counts.q14, { strongly_agree: "Strongly agree", agree: "Agree", neutral: "Neutral", disagree: "Disagree" })}
         </div>`;
 
         document.getElementById('dashboard-content').innerHTML = generalStats + chartsHTML + analysisSection + detailedStats;
 
-        // رسم الرسوم البيانية باستخدام Chart.js
+        // Render Charts
         setTimeout(() => {
             if(chart1Instance) chart1Instance.destroy();
             if(chart2Instance) chart2Instance.destroy();
@@ -198,7 +200,7 @@ async function updateDashboard() {
             chart1Instance = new Chart(ctx1, {
                 type: 'doughnut',
                 data: {
-                    labels: ['ضغط دراسي / Academic', 'مشاكل أسرية / Family', 'علاقات / Social', 'مستقبل / Future', 'تواصل / Media', 'مالية / Financial'],
+                    labels: ['Academic Pressure', 'Family Issues', 'Social Relationships', 'Fear of Future', 'Social Media', 'Financial Difficulties'],
                     datasets: [{
                         data: [counts.q6.academic||0, counts.q6.family||0, counts.q6.social||0, counts.q6.future||0, counts.q6.media||0, counts.q6.financial||0],
                         backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40']
@@ -211,9 +213,9 @@ async function updateDashboard() {
             chart2Instance = new Chart(ctx2, {
                 type: 'bar',
                 data: {
-                    labels: ['جسدية / Physical', 'نفسية / Psych', 'سلوكية / Behav'],
+                    labels: ['Physical', 'Psychological', 'Behavioral'],
                     datasets: [{
-                        label: 'العدد / Count',
+                        label: 'Count',
                         data: [counts.q9.physical||0, counts.q9.psychological||0, counts.q9.behavioral||0],
                         backgroundColor: ['#2ECC71', '#3498DB', '#E74C3C'],
                         borderRadius: 5
@@ -224,27 +226,27 @@ async function updateDashboard() {
         }, 100);
 
     } catch (error) {
-        console.error("خطأ:", error);
-        document.getElementById('dashboard-content').innerHTML = "<h2>تعذر الاتصال بقاعدة البيانات / Could not connect to database.</h2>";
+        console.error("Error:", error);
+        document.getElementById('dashboard-content').innerHTML = "<h2>Could not connect to database.</h2>";
     }
 }
 
-// --- تصدير PDF ---
+// --- Export PDF (English) ---
 function exportToPDF() {
     const element = document.getElementById('dashboard-section');
     
-    alert("جاري تجهيز التقرير، يرجى الانتظار ثوانٍ... / Preparing PDF, please wait...");
+    alert("Preparing PDF... Please wait a moment.");
 
     const opt = {
         margin:       [10, 10, 10, 10],
-        filename:     'TumaNina_Report.pdf',
+        filename:     'TumaNina_Report_EN.pdf',
         image:        { type: 'jpeg', quality: 0.98 },
         html2canvas:  { 
             scale: 2, 
             useCORS: true, 
             logging: false,
-            scrollY: 0,
-            windowWidth: document.documentElement.offsetWidth
+            scrollY: 0, 
+            windowWidth: document.documentElement.offsetWidth 
         },
         jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
         pagebreak:    { mode: ['avoid-all', 'css', 'legacy'] }
@@ -256,11 +258,11 @@ function exportToPDF() {
     setTimeout(() => {
         html2pdf().set(opt).from(element).save().then(() => {
             buttons.forEach(btn => btn.style.display = 'block');
-            alert("تم تحميل التقرير بنجاح! / Report downloaded successfully!");
+            alert("PDF Downloaded Successfully!");
         }).catch(err => {
-            console.error("خطأ في التصدير:", err);
+            console.error("Export error:", err);
             buttons.forEach(btn => btn.style.display = 'block');
-            alert("حدث خطأ أثناء التصدير. جرب مرة أخرى.");
+            alert("Error exporting PDF. Try again.");
         });
     }, 500); 
 }
