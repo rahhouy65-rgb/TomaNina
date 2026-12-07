@@ -1,6 +1,5 @@
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "AIzaSyBwFJ-toeTSg-cW3sH1QaUukppwHG-KJWA",
+  apiKey: "AIzaSyBwFJ-toeTSg-cW3sH1QaUkppwHG-KJWA",
   authDomain: "tumanina-54473.firebaseapp.com",
   projectId: "tumanina-54473",
   storageBucket: "tumanina-54473.firebasestorage.app",
@@ -16,7 +15,6 @@ const ADMIN_PASSWORD = "TumaNina2024";
 let chart1Instance = null;
 let chart2Instance = null;
 
-// --- Navigation ---
 function showIntro() { hideAll(); document.getElementById('intro-section').classList.remove('hidden'); }
 function startSurvey() { hideAll(); document.getElementById('survey-section').classList.remove('hidden'); }
 function showDashboardLogin() { hideAll(); document.getElementById('login-section').classList.remove('hidden'); }
@@ -31,7 +29,6 @@ function checkPassword() {
 }
 function logout() { showIntro(); }
 
-// --- Submit Survey ---
 document.getElementById('anxiety-form').addEventListener('submit', async function(e) {
     e.preventDefault();
     const submitBtn = document.getElementById('submit-btn');
@@ -72,7 +69,6 @@ document.getElementById('anxiety-form').addEventListener('submit', async functio
     }
 });
 
-// --- Dashboard (English Only) ---
 async function updateDashboard() {
     try {
         const snapshot = await db.collection("surveys").get();
@@ -99,9 +95,16 @@ async function updateDashboard() {
         });
 
         const getPerc = (q, key) => counts[q][key] ? Math.round((counts[q][key] / total) * 100) : 0;
+        
+        const getTop = (dataObj) => {
+            let max = 0, topKey = "";
+            for (const [key, count] of Object.entries(dataObj)) {
+                if (count > max) { max = count; topKey = key; }
+            }
+            return { key: topKey, perc: Math.round((max / total) * 100) };
+        };
 
-        // Helper table function (English)
-        const table = (title, dataObj, labels) => {
+        const table = (title, dataObj, labels, analysisText) => {
             let html = `<div style="margin-bottom:15px; padding:10px; border:1px solid #e0e0e0; border-radius:8px; background:#fafafa; direction:ltr; text-align:left;">
                         <h4 style="margin-bottom:8px; color:#2c3e50; font-size:14px;">${title}</h4>
                         <table style="width:100%; font-size:13px; border-collapse:collapse;">
@@ -117,10 +120,13 @@ async function updateDashboard() {
                             <td style="padding:4px; border:1px solid #ddd; text-align:center; color:#4A90E2; font-weight:bold;">${Math.round((count/total)*100)}%</td>
                          </tr>`;
             }
-            return html + `</table></div>`;
+            html += `</table>
+                     <div style="margin-top:10px; padding:8px; background:#e8f4f8; border-left:3px solid #4A90E2; font-size:12px; color:#333; border-radius:3px;">
+                        <strong>💡 Analysis:</strong> ${analysisText}
+                     </div></div>`;
+            return html;
         };
 
-        // 1. General Stats
         let generalStats = `
         <div style="display:flex; gap:15px; margin-bottom:20px; flex-wrap:wrap; direction:ltr;">
             <div style="flex:1; min-width:150px; background:linear-gradient(135deg, #4A90E2, #357ABD); color:white; padding:15px; border-radius:10px; text-align:center;">
@@ -133,7 +139,6 @@ async function updateDashboard() {
             </div>
         </div>`;
 
-        // 2. Charts
         let chartsHTML = `
         <div style="display:flex; flex-wrap:wrap; gap:20px; margin-bottom:20px; direction:ltr;">
             <div style="flex:1; min-width:280px; background:#fff; padding:15px; border-radius:10px; border:1px solid #e0e0e0;">
@@ -146,52 +151,48 @@ async function updateDashboard() {
             </div>
         </div>`;
 
-        // 3. Recommendations
         let recsEn = "<ul style='padding-left:20px; line-height:1.6;'>";
-
-        if(getPerc('q10','lot') > 50) {
-            recsEn += "<li>🚨 <strong>Urgent Intervention:</strong> Over half of students suffer severe anxiety.</li>";
-        }
-        if(getPerc('q6','academic') > 50) {
-            recsEn += "<li>📚 <strong>Academic Pressure:</strong> Reduce homework and reorganize exam schedules.</li>";
-        }
-        if(getPerc('q9','physical') > 50) {
-            recsEn += "<li>🫁 <strong>Physical Symptoms:</strong> Train students on deep breathing and relaxation.</li>";
-        }
-        if(getPerc('q14','strongly_agree') + getPerc('q14','agree') > 60) {
-            recsEn += "<li>🏫 <strong>Institutional Support:</strong> Create listening cells and psychological support in schools.</li>";
-        }
+        if(getPerc('q10','lot') > 50) recsEn += "<li>🚨 <strong>Urgent Intervention:</strong> Over half of students suffer severe anxiety.</li>";
+        if(getPerc('q6','academic') > 50) recsEn += "<li>📚 <strong>Academic Pressure:</strong> Reduce homework and reorganize exam schedules.</li>";
+        if(getPerc('q9','physical') > 50) recsEn += "<li>🫁 <strong>Physical Symptoms:</strong> Train students on deep breathing and relaxation.</li>";
+        if(getPerc('q14','strongly_agree') + getPerc('q14','agree') > 60) recsEn += "<li>🏫 <strong>Institutional Support:</strong> Create listening cells and psychological support in schools.</li>";
         recsEn += "</ul>";
 
         let analysisSection = `
         <div style="background:#fff3cd; border-left:5px solid #f1c40f; padding:15px; border-radius:8px; margin-bottom:20px; direction:ltr; text-align:left;">
-            <h3 style="margin-bottom:10px; color:#856404;">🧠 Analysis & Recommendations</h3>
+            <h3 style="margin-bottom:10px; color:#856404;">🧠 Overall Recommendations</h3>
             <div>${recsEn}</div>
         </div>`;
 
-        // 4. Detailed Stats
+        const topQ1 = getTop(counts.q1); const topQ2 = getTop(counts.q2);
+        const topQ3 = getTop(counts.q3); const topQ4 = getTop(counts.q4);
+        const topQ5 = getTop(counts.q5); const topQ6 = getTop(counts.q6);
+        const topQ7 = getTop(counts.q7); const topQ8 = getTop(counts.q8);
+        const topQ9 = getTop(counts.q9); const topQ10 = getTop(counts.q10);
+        const topQ11 = getTop(counts.q11); const topQ12 = getTop(counts.q12);
+        const topQ13 = getTop(counts.q13); const topQ14 = getTop(counts.q14);
+
         let detailedStats = `
-        <h3 style="margin-bottom:15px; border-bottom:2px solid #4A90E2; padding-bottom:5px; text-align:left; direction:ltr;">📊 Detailed Statistics</h3>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; direction:ltr;">
-            ${table("1. Educational Level", counts.q1, { middle: "Middle School", high: "High School", uni: "University" })}
-            ${table("2. Age Group", counts.q2, { under15: "Under 15", '15-18': "15-18", '19-22': "19-22", '23+': "23+" })}
-            ${table("3. Heard about anxiety?", counts.q3, { yes: "Yes", no: "No", not_sure: "Not sure" })}
-            ${table("4. Is anxiety common?", counts.q4, { yes: "Yes", no: "No", sometimes: "Sometimes", not_sure: "Not sure" })}
-            ${table("5. Normal = Disorder?", counts.q5, { yes: "Yes", no: "No", dont_know: "Don't know" })}
-            ${table("6. Main Causes", counts.q6, { academic: "Academic Pressure", family: "Family Issues", social: "Social Relationships", future: "Fear of Future", media: "Social Media", financial: "Financial Difficulties" })}
-            ${table("7. Exams cause anxiety?", counts.q7, { always: "Always", often: "Often", sometimes: "Sometimes", rarely: "Rarely", never: "Never" })}
-            ${table("8. Social media increases anxiety?", counts.q8, { yes: "Yes", no: "No", maybe: "Maybe" })}
-            ${table("9. Anxiety Symptoms", counts.q9, { physical: "Physical", psychological: "Psychological", behavioral: "Behavioral" })}
-            ${table("10. Impact on Study", counts.q10, { lot: "A lot", little: "A little", no: "No", not_sure: "Not sure" })}
-            ${table("11. Anxiety when speaking", counts.q11, { always: "Always", often: "Often", sometimes: "Sometimes", rarely: "Rarely", never: "Never" })}
-            ${table("12. Affects relationships?", counts.q12, { yes: "Yes", no: "No", sometimes: "Sometimes", not_sure: "Not sure" })}
-            ${table("13. Coping Mechanisms", counts.q13, { study: "Study", phone: "Phone", sleep: "Sleep", exercise: "Exercise" })}
-            ${table("14. Institutional Support", counts.q14, { strongly_agree: "Strongly agree", agree: "Agree", neutral: "Neutral", disagree: "Disagree" })}
+        <h3 style="margin-bottom:15px; border-bottom:2px solid #4A90E2; padding-bottom:5px; text-align:left; direction:ltr;">📊 Detailed Statistics & Analysis</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px; direction:ltr;">
+            ${table("1. Educational Level", counts.q1, { middle: "Middle School", high: "High School", uni: "University" }, `The majority are from <b>${topQ1.key}</b> (${topQ1.perc}%), showing the survey resonates with this group.`)}
+            ${table("2. Age Group", counts.q2, { under15: "Under 15", '15-18': "15-18", '19-22': "19-22", '23+': "23+" }, `Most common age group is <b>${topQ2.key}</b> (${topQ2.perc}%).`)}
+            ${table("3. Heard about anxiety?", counts.q3, { yes: "Yes", no: "No", not_sure: "Not sure" }, `<b>${topQ3.perc}%</b> answered '${topQ3.key}', showing ${topQ3.perc > 70 ? 'high' : 'moderate'} awareness.`)}
+            ${table("4. Is anxiety common?", counts.q4, { yes: "Yes", no: "No", sometimes: "Sometimes", not_sure: "Not sure" }, `Most respondents (<b>${topQ4.perc}%</b>) believe anxiety is <b>${topQ4.key}</b>.`)}
+            ${table("5. Normal = Disorder?", counts.q5, { yes: "Yes", no: "No", dont_know: "Don't know" }, `<b>${topQ5.perc}%</b> chose '${topQ5.key}', reflecting their understanding.`)}
+            ${table("6. Main Causes", counts.q6, { academic: "Academic Pressure", family: "Family Issues", social: "Social Relationships", future: "Fear of Future", media: "Social Media", financial: "Financial Difficulties" }, `Primary cause is <b>${topQ6.key}</b> (${topQ6.perc}%), highlighting the biggest stressor.`)}
+            ${table("7. Exams cause anxiety?", counts.q7, { always: "Always", often: "Often", sometimes: "Sometimes", rarely: "Rarely", never: "Never" }, `Highest response was '<b>${topQ7.key}</b>' (${topQ7.perc}%), confirming exam anxiety.`)}
+            ${table("8. Social media increases anxiety?", counts.q8, { yes: "Yes", no: "No", maybe: "Maybe" }, `<b>${topQ8.perc}%</b> selected '<b>${topQ8.key}</b>' regarding social media impact.`)}
+            ${table("9. Anxiety Symptoms", counts.q9, { physical: "Physical", psychological: "Psychological", behavioral: "Behavioral" }, `Most reported symptoms are <b>${topQ9.key}</b> (${topQ9.perc}%).`)}
+            ${table("10. Impact on Study", counts.q10, { lot: "A lot", little: "A little", no: "No", not_sure: "Not sure" }, `<b>${topQ10.perc}%</b> state anxiety affects studies '<b>${topQ10.key}</b>'.`)}
+            ${table("11. Anxiety when speaking", counts.q11, { always: "Always", often: "Often", sometimes: "Sometimes", rarely: "Rarely", never: "Never" }, `In public speaking, majority (<b>${topQ11.perc}%</b>) feel anxious '<b>${topQ11.key}</b>'.`)}
+            ${table("12. Affects relationships?", counts.q12, { yes: "Yes", no: "No", sometimes: "Sometimes", not_sure: "Not sure" }, `<b>${topQ12.perc}%</b> believe anxiety affects relationships '<b>${topQ12.key}</b>'.`)}
+            ${table("13. Coping Mechanisms", counts.q13, { study: "Study", phone: "Phone", sleep: "Sleep", exercise: "Exercise" }, `Most common coping mechanism is <b>${topQ13.key}</b> (${topQ13.perc}%).`)}
+            ${table("14. Institutional Support", counts.q14, { strongly_agree: "Strongly agree", agree: "Agree", neutral: "Neutral", disagree: "Disagree" }, `<b>${topQ14.perc}%</b> '<b>${topQ14.key}</b>' that institutions should provide support.`)}
         </div>`;
 
         document.getElementById('dashboard-content').innerHTML = generalStats + chartsHTML + analysisSection + detailedStats;
 
-        // Render Charts
         setTimeout(() => {
             if(chart1Instance) chart1Instance.destroy();
             if(chart2Instance) chart2Instance.destroy();
@@ -231,38 +232,26 @@ async function updateDashboard() {
     }
 }
 
-// --- Export PDF (English) ---
 function exportToPDF() {
     const element = document.getElementById('dashboard-section');
-    
     alert("Preparing PDF... Please wait a moment.");
-
     const opt = {
         margin:       [10, 10, 10, 10],
         filename:     'TumaNina_Report_EN.pdf',
         image:        { type: 'jpeg', quality: 0.98 },
-        html2canvas:  { 
-            scale: 2, 
-            useCORS: true, 
-            logging: false,
-            scrollY: 0, 
-            windowWidth: document.documentElement.offsetWidth 
-        },
+        html2canvas:  { scale: 2, useCORS: true, logging: false, scrollY: 0, windowWidth: document.documentElement.offsetWidth },
         jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
         pagebreak:    { mode: ['avoid-all', 'css', 'legacy'] }
     };
-
     const buttons = element.querySelectorAll('button');
     buttons.forEach(btn => btn.style.display = 'none');
-
     setTimeout(() => {
         html2pdf().set(opt).from(element).save().then(() => {
             buttons.forEach(btn => btn.style.display = 'block');
             alert("PDF Downloaded Successfully!");
         }).catch(err => {
-            console.error("Export error:", err);
             buttons.forEach(btn => btn.style.display = 'block');
-            alert("Error exporting PDF. Try again.");
+            alert("Error exporting PDF.");
         });
     }, 500); 
 }
