@@ -127,15 +127,27 @@ async function updateDashboard() {
             return html;
         };
 
+        const topQ1 = getTop(counts.q1); const topQ2 = getTop(counts.q2);
+        const topQ3 = getTop(counts.q3); const topQ4 = getTop(counts.q4);
+        const topQ5 = getTop(counts.q5); const topCauses = getTop(counts.q6);
+        const topQ7 = getTop(counts.q7); const topQ8 = getTop(counts.q8);
+        const topSymptoms = getTop(counts.q9); const topQ10 = getTop(counts.q10);
+        const topQ11 = getTop(counts.q11); const topQ12 = getTop(counts.q12);
+        const topQ13 = getTop(counts.q13); const topQ14 = getTop(counts.q14);
+
         let generalStats = `
         <div style="display:flex; gap:15px; margin-bottom:20px; flex-wrap:wrap; direction:ltr;">
             <div style="flex:1; min-width:150px; background:linear-gradient(135deg, #4A90E2, #357ABD); color:white; padding:15px; border-radius:10px; text-align:center;">
                 <h3 style="margin:0; font-size:16px;">👥 Total Participants</h3>
                 <p style="font-size:32px; margin:5px 0 0 0; font-weight:bold;">${total}</p>
+                <p style="font-size:12px; margin-top:5px; color:#eee;">Valid responses collected so far.</p>
             </div>
             <div style="flex:1; min-width:150px; background:linear-gradient(135deg, #e74c3c, #c0392b); color:white; padding:15px; border-radius:10px; text-align:center;">
                 <h3 style="margin:0; font-size:16px;">⚠️ High Impact</h3>
                 <p style="font-size:32px; margin:5px 0 0 0; font-weight:bold;">${getPerc('q10','lot')}%</p>
+                <div style="margin-top:10px; padding:8px; background:rgba(255,255,255,0.2); border-radius:5px; font-size:12px; text-align:left;">
+                    <strong>💡 Analysis:</strong> ${getPerc('q10','lot') > 30 ? 'A significant portion of students report high impact on academic performance, indicating an urgent need for support.' : 'The impact is currently moderate, but continuous monitoring is recommended.'}
+                </div>
             </div>
         </div>`;
 
@@ -144,33 +156,39 @@ async function updateDashboard() {
             <div style="flex:1; min-width:280px; background:#fff; padding:15px; border-radius:10px; border:1px solid #e0e0e0;">
                 <h4 style="text-align:center; color:#2c3e50; margin-bottom:10px;">🎯 Main Causes (Doughnut)</h4>
                 <div style="position:relative; height:200px;"><canvas id="chartCauses"></canvas></div>
+                <div style="margin-top:15px; padding:10px; background:#e8f4f8; border-left:3px solid #4A90E2; font-size:12px; color:#333; border-radius:3px;">
+                    <strong>💡 Analysis:</strong> The most common cause identified is <b>${topCauses.key}</b> (${topCauses.perc}%), highlighting the main stressor for students.
+                </div>
             </div>
             <div style="flex:1; min-width:280px; background:#fff; padding:15px; border-radius:10px; border:1px solid #e0e0e0;">
                 <h4 style="text-align:center; color:#2c3e50; margin-bottom:10px;">🩺 Symptoms (Bar)</h4>
                 <div style="position:relative; height:200px;"><canvas id="chartSymptoms"></canvas></div>
+                <div style="margin-top:15px; padding:10px; background:#e8f4f8; border-left:3px solid #4A90E2; font-size:12px; color:#333; border-radius:3px;">
+                    <strong>💡 Analysis:</strong> The most reported symptoms are <b>${topSymptoms.key}</b> (${topSymptoms.perc}%), indicating how anxiety primarily manifests.
+                </div>
             </div>
         </div>`;
 
-        let recsEn = "<ul style='padding-left:20px; line-height:1.6;'>";
-        if(getPerc('q10','lot') > 50) recsEn += "<li>🚨 <strong>Urgent Intervention:</strong> Over half of students suffer severe anxiety.</li>";
-        if(getPerc('q6','academic') > 50) recsEn += "<li>📚 <strong>Academic Pressure:</strong> Reduce homework and reorganize exam schedules.</li>";
-        if(getPerc('q9','physical') > 50) recsEn += "<li>🫁 <strong>Physical Symptoms:</strong> Train students on deep breathing and relaxation.</li>";
-        if(getPerc('q14','strongly_agree') + getPerc('q14','agree') > 60) recsEn += "<li>🏫 <strong>Institutional Support:</strong> Create listening cells and psychological support in schools.</li>";
-        recsEn += "</ul>";
+        let recsList = [
+            "📚 <strong>Academic Support:</strong> Reduce homework load and reorganize exam schedules to alleviate academic pressure.",
+            "🏫 <strong>Institutional Support:</strong> Establish listening cells and psychological support units within schools and universities.",
+            "🧘 <strong>Stress Management:</strong> Integrate mindfulness, deep breathing, and relaxation exercises into the daily curriculum.",
+            "🗣️ <strong>Family Involvement:</strong> Conduct workshops for parents to help them recognize signs of anxiety and support their children effectively.",
+            "📱 <strong>Digital Wellbeing:</strong> Run awareness campaigns on the impact of excessive social media use on mental health and sleep.",
+            "🧭 <strong>Career Guidance:</strong> Organize orientation sessions to reduce fear of the future and career-related uncertainty.",
+            "🤝 <strong>Peer Support:</strong> Create student-led support groups where peers can share experiences and coping strategies.",
+            "🏃 <strong>Physical Activity:</strong> Encourage regular exercise and sports as a natural outlet for stress and physical symptoms.",
+            "⏱️ <strong>Time Management:</strong> Provide training on study skills and time management to reduce last-minute exam anxiety.",
+            "📊 <strong>Continuous Monitoring:</strong> Use this app's data to regularly monitor anxiety trends and adjust interventions accordingly."
+        ];
+        
+        let recsEn = "<ul style='padding-left:20px; line-height:1.8; direction:ltr; text-align:left;'>" + recsList.map(r => `<li>${r}</li>`).join('') + "</ul>";
 
         let analysisSection = `
         <div style="background:#fff3cd; border-left:5px solid #f1c40f; padding:15px; border-radius:8px; margin-bottom:20px; direction:ltr; text-align:left;">
-            <h3 style="margin-bottom:10px; color:#856404;">🧠 Overall Recommendations</h3>
+            <h3 style="margin-bottom:10px; color:#856404;">🧠 Overall Recommendations (10 Actions)</h3>
             <div>${recsEn}</div>
         </div>`;
-
-        const topQ1 = getTop(counts.q1); const topQ2 = getTop(counts.q2);
-        const topQ3 = getTop(counts.q3); const topQ4 = getTop(counts.q4);
-        const topQ5 = getTop(counts.q5); const topQ6 = getTop(counts.q6);
-        const topQ7 = getTop(counts.q7); const topQ8 = getTop(counts.q8);
-        const topQ9 = getTop(counts.q9); const topQ10 = getTop(counts.q10);
-        const topQ11 = getTop(counts.q11); const topQ12 = getTop(counts.q12);
-        const topQ13 = getTop(counts.q13); const topQ14 = getTop(counts.q14);
 
         let detailedStats = `
         <h3 style="margin-bottom:15px; border-bottom:2px solid #4A90E2; padding-bottom:5px; text-align:left; direction:ltr;">📊 Detailed Statistics & Analysis</h3>
@@ -180,10 +198,10 @@ async function updateDashboard() {
             ${table("3. Heard about anxiety?", counts.q3, { yes: "Yes", no: "No", not_sure: "Not sure" }, `<b>${topQ3.perc}%</b> answered '${topQ3.key}', showing ${topQ3.perc > 70 ? 'high' : 'moderate'} awareness.`)}
             ${table("4. Is anxiety common?", counts.q4, { yes: "Yes", no: "No", sometimes: "Sometimes", not_sure: "Not sure" }, `Most respondents (<b>${topQ4.perc}%</b>) believe anxiety is <b>${topQ4.key}</b>.`)}
             ${table("5. Normal = Disorder?", counts.q5, { yes: "Yes", no: "No", dont_know: "Don't know" }, `<b>${topQ5.perc}%</b> chose '${topQ5.key}', reflecting their understanding.`)}
-            ${table("6. Main Causes", counts.q6, { academic: "Academic Pressure", family: "Family Issues", social: "Social Relationships", future: "Fear of Future", media: "Social Media", financial: "Financial Difficulties" }, `Primary cause is <b>${topQ6.key}</b> (${topQ6.perc}%), highlighting the biggest stressor.`)}
+            ${table("6. Main Causes", counts.q6, { academic: "Academic Pressure", family: "Family Issues", social: "Social Relationships", future: "Fear of Future", media: "Social Media", financial: "Financial Difficulties" }, `Primary cause is <b>${topCauses.key}</b> (${topCauses.perc}%), highlighting the biggest stressor.`)}
             ${table("7. Exams cause anxiety?", counts.q7, { always: "Always", often: "Often", sometimes: "Sometimes", rarely: "Rarely", never: "Never" }, `Highest response was '<b>${topQ7.key}</b>' (${topQ7.perc}%), confirming exam anxiety.`)}
             ${table("8. Social media increases anxiety?", counts.q8, { yes: "Yes", no: "No", maybe: "Maybe" }, `<b>${topQ8.perc}%</b> selected '<b>${topQ8.key}</b>' regarding social media impact.`)}
-            ${table("9. Anxiety Symptoms", counts.q9, { physical: "Physical", psychological: "Psychological", behavioral: "Behavioral" }, `Most reported symptoms are <b>${topQ9.key}</b> (${topQ9.perc}%).`)}
+            ${table("9. Anxiety Symptoms", counts.q9, { physical: "Physical", psychological: "Psychological", behavioral: "Behavioral" }, `Most reported symptoms are <b>${topSymptoms.key}</b> (${topSymptoms.perc}%).`)}
             ${table("10. Impact on Study", counts.q10, { lot: "A lot", little: "A little", no: "No", not_sure: "Not sure" }, `<b>${topQ10.perc}%</b> state anxiety affects studies '<b>${topQ10.key}</b>'.`)}
             ${table("11. Anxiety when speaking", counts.q11, { always: "Always", often: "Often", sometimes: "Sometimes", rarely: "Rarely", never: "Never" }, `In public speaking, majority (<b>${topQ11.perc}%</b>) feel anxious '<b>${topQ11.key}</b>'.`)}
             ${table("12. Affects relationships?", counts.q12, { yes: "Yes", no: "No", sometimes: "Sometimes", not_sure: "Not sure" }, `<b>${topQ12.perc}%</b> believe anxiety affects relationships '<b>${topQ12.key}</b>'.`)}
