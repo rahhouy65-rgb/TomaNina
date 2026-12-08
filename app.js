@@ -15,7 +15,6 @@ const ADMIN_PASSWORD = "TumaNina2024";
 let chart1Instance = null;
 let chart2Instance = null;
 
-// --- إضافة لكتابة النسب المئوية فوق الرسوم البيانية ---
 const valueLabelPlugin = {
     id: 'valueLabelPlugin',
     afterDatasetsDraw(chart) {
@@ -30,7 +29,7 @@ const valueLabelPlugin = {
                 if (value === 0) return;
                 const percent = Math.round((value / total) * 100) + '%';
                 const { x, y } = datapoint.tooltipPosition();
-                ctx.fillStyle = '#fff'; // لون النص في الدائرة
+                ctx.fillStyle = '#fff';
                 ctx.font = 'bold 12px Arial';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
@@ -41,11 +40,11 @@ const valueLabelPlugin = {
                 const value = dataset.data[index];
                 const percent = Math.round((value / total) * 100) + '%';
                 const { x, y } = datapoint.tooltipPosition();
-                ctx.fillStyle = '#333'; // لون النص فوق الأعمدة
-                ctx.font = 'bold 12px Arial';
+                ctx.fillStyle = '#333';
+                ctx.font = 'bold 14px Arial'; // تكبير الخط قليلاً
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'bottom';
-                ctx.fillText(percent, x, y - 5); // كتابة النسبة فوق العمود
+                ctx.fillText(percent, x, y - 5);
             });
         }
         ctx.restore();
@@ -191,14 +190,14 @@ async function updateDashboard() {
         let chartsHTML = `
         <div style="display:flex; flex-wrap:wrap; gap:20px; margin-bottom:20px; direction:ltr;">
             <div style="flex:1; min-width:280px; background:#fff; padding:15px; border-radius:10px; border:1px solid #e0e0e0;">
-                <h4 style="text-align:center; color:#2c3e50; margin-bottom:10px;">🎯 Main Causes (Doughnut)</h4>
+                <h4 style="text-align:left; color:#2c3e50; margin-bottom:10px;">🎯 Main Causes (Doughnut)</h4>
                 <div style="position:relative; height:220px;"><canvas id="chartCauses"></canvas></div>
                 <div style="margin-top:15px; padding:10px; background:#e8f4f8; border-left:3px solid #4A90E2; font-size:12px; color:#333; border-radius:3px;">
                     <strong>💡 Analysis:</strong> The most common cause identified is <b>${topCauses.key}</b> (${topCauses.perc}%), highlighting the main stressor for students.
                 </div>
             </div>
             <div style="flex:1; min-width:280px; background:#fff; padding:15px; border-radius:10px; border:1px solid #e0e0e0;">
-                <h4 style="text-align:center; color:#2c3e50; margin-bottom:10px;">🩺 Symptoms (Bar)</h4>
+                <h4 style="text-align:left; color:#2c3e50; margin-bottom:10px;">🩺 Symptoms (Bar)</h4>
                 <div style="position:relative; height:220px;"><canvas id="chartSymptoms"></canvas></div>
                 <div style="margin-top:15px; padding:10px; background:#e8f4f8; border-left:3px solid #4A90E2; font-size:12px; color:#333; border-radius:3px;">
                     <strong>💡 Analysis:</strong> The most reported symptoms are <b>${topSymptoms.key}</b> (${topSymptoms.perc}%), indicating how anxiety primarily manifests.
@@ -263,7 +262,7 @@ async function updateDashboard() {
                     }]
                 },
                 options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: {size: 10} } } } },
-                plugins: [valueLabelPlugin] // تفعيل إضافة النسب المئوية
+                plugins: [valueLabelPlugin]
             });
 
             const ctx2 = document.getElementById('chartSymptoms').getContext('2d');
@@ -278,8 +277,14 @@ async function updateDashboard() {
                         borderRadius: 5
                     }]
                 },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } },
-                plugins: [valueLabelPlugin] // تفعيل إضافة النسب المئوية
+                options: { 
+                    responsive: true, 
+                    maintainAspectRatio: false, 
+                    layout: { padding: { top: 30 } }, // <-- هذه الإضافة لحل مشكلة اختفاء النسبة فوق العمود
+                    plugins: { legend: { display: false } }, 
+                    scales: { y: { beginAtZero: true, ticks: { stepSize: 10 } } } 
+                },
+                plugins: [valueLabelPlugin]
             });
         }, 100);
 
