@@ -15,6 +15,43 @@ const ADMIN_PASSWORD = "TumaNina2024";
 let chart1Instance = null;
 let chart2Instance = null;
 
+// --- إضافة لكتابة النسب المئوية فوق الرسوم البيانية ---
+const valueLabelPlugin = {
+    id: 'valueLabelPlugin',
+    afterDatasetsDraw(chart) {
+        const { ctx } = chart;
+        ctx.save();
+        const dataset = chart.data.datasets[0];
+        const total = dataset.data.reduce((a, b) => a + b, 0);
+
+        if (chart.config.type === 'doughnut') {
+            chart.getDatasetMeta(0).data.forEach((datapoint, index) => {
+                const value = dataset.data[index];
+                if (value === 0) return;
+                const percent = Math.round((value / total) * 100) + '%';
+                const { x, y } = datapoint.tooltipPosition();
+                ctx.fillStyle = '#fff'; // لون النص في الدائرة
+                ctx.font = 'bold 12px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(percent, x, y);
+            });
+        } else if (chart.config.type === 'bar') {
+            chart.getDatasetMeta(0).data.forEach((datapoint, index) => {
+                const value = dataset.data[index];
+                const percent = Math.round((value / total) * 100) + '%';
+                const { x, y } = datapoint.tooltipPosition();
+                ctx.fillStyle = '#333'; // لون النص فوق الأعمدة
+                ctx.font = 'bold 12px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'bottom';
+                ctx.fillText(percent, x, y - 5); // كتابة النسبة فوق العمود
+            });
+        }
+        ctx.restore();
+    }
+};
+
 function showIntro() { hideAll(); document.getElementById('intro-section').classList.remove('hidden'); }
 function startSurvey() { hideAll(); document.getElementById('survey-section').classList.remove('hidden'); }
 function showDashboardLogin() { hideAll(); document.getElementById('login-section').classList.remove('hidden'); }
@@ -155,14 +192,14 @@ async function updateDashboard() {
         <div style="display:flex; flex-wrap:wrap; gap:20px; margin-bottom:20px; direction:ltr;">
             <div style="flex:1; min-width:280px; background:#fff; padding:15px; border-radius:10px; border:1px solid #e0e0e0;">
                 <h4 style="text-align:center; color:#2c3e50; margin-bottom:10px;">🎯 Main Causes (Doughnut)</h4>
-                <div style="position:relative; height:200px;"><canvas id="chartCauses"></canvas></div>
+                <div style="position:relative; height:220px;"><canvas id="chartCauses"></canvas></div>
                 <div style="margin-top:15px; padding:10px; background:#e8f4f8; border-left:3px solid #4A90E2; font-size:12px; color:#333; border-radius:3px;">
                     <strong>💡 Analysis:</strong> The most common cause identified is <b>${topCauses.key}</b> (${topCauses.perc}%), highlighting the main stressor for students.
                 </div>
             </div>
             <div style="flex:1; min-width:280px; background:#fff; padding:15px; border-radius:10px; border:1px solid #e0e0e0;">
                 <h4 style="text-align:center; color:#2c3e50; margin-bottom:10px;">🩺 Symptoms (Bar)</h4>
-                <div style="position:relative; height:200px;"><canvas id="chartSymptoms"></canvas></div>
+                <div style="position:relative; height:220px;"><canvas id="chartSymptoms"></canvas></div>
                 <div style="margin-top:15px; padding:10px; background:#e8f4f8; border-left:3px solid #4A90E2; font-size:12px; color:#333; border-radius:3px;">
                     <strong>💡 Analysis:</strong> The most reported symptoms are <b>${topSymptoms.key}</b> (${topSymptoms.perc}%), indicating how anxiety primarily manifests.
                 </div>
@@ -225,7 +262,8 @@ async function updateDashboard() {
                         backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40']
                     }]
                 },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: {size: 10} } } } }
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: {size: 10} } } } },
+                plugins: [valueLabelPlugin] // تفعيل إضافة النسب المئوية
             });
 
             const ctx2 = document.getElementById('chartSymptoms').getContext('2d');
@@ -240,7 +278,8 @@ async function updateDashboard() {
                         borderRadius: 5
                     }]
                 },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } },
+                plugins: [valueLabelPlugin] // تفعيل إضافة النسب المئوية
             });
         }, 100);
 
